@@ -29,11 +29,10 @@ COPY portable-jars/ /workspace/
 
 FROM ${PACKAGE_STAGE} AS build
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:21-jre-noble
 ENV JAVA_TOOL_OPTIONS="-Djavax.xml.accessExternalDTD= -Djavax.xml.accessExternalSchema= -Djavax.xml.accessExternalStylesheet="
 WORKDIR /app
-RUN apt-get update && apt-get install -y --no-install-recommends curl \
-    && rm -rf /var/lib/apt/lists/*
+RUN curl --version
 ARG MODULE
 ARG HEALTH_PORT=8080
 ENV HEALTH_PORT=${HEALTH_PORT}
