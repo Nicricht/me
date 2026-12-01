@@ -10,10 +10,10 @@ Usar una máquina o entorno Docker exclusivo para esta copia. No ejecutar junto 
 
 ```bash
 cd backend
-docker compose -p me up -d --build
+docker compose up -d --build
 ```
 
-En otra terminal, desde frontend: `npm ci` y `npm run dev`. La API está en el puerto 8080. No usar `down -v` para detener un entorno con datos que se desea conservar.
+En otra terminal, desde frontend: `npm ci` y `npm run dev`. Abrir http://localhost:5173. Compose asigna automáticamente el nombre `me`. El Dockerfile utiliza el mirror público de Google para Maven Central, conserva una caché de dependencias y comparte una compilación Maven entre los servicios; la primera construcción todavía requiere conexión a los repositorios de imágenes y paquetes. En Windows con PowerShell que impide ejecutar npm.ps1, usar `npm.cmd` con los mismos argumentos. Se requiere Docker Desktop iniciado y Node.js 22. No instalar MySQL ni Maven manualmente. La API está en el puerto 8080. No usar `down -v` para detener un entorno con datos que se desea conservar.
 
 ## Persistencia
 

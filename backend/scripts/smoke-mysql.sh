@@ -28,6 +28,9 @@ echo "[EP02] Validando las colecciones históricas en el entorno descartable de 
 export EP3_STRICT_ACCESS=false
 echo "[EP02] Construyendo y levantando MySQL + microservicios..."
 # Reintenta únicamente construcción, sin relajar pruebas ni escaneo.
+if [ "${ME_DIRECT_COMPOSE:-false}" = true ]; then
+  docker compose up -d --build
+else
 if [ -n "${PRECOMPILED_CONTEXT:-}" ]; then
   bash scripts/ep3/verified-jars.sh verify "$PRECOMPILED_CONTEXT"
   IMAGE_PREFIX=edubio360 bash scripts/ep3/build-images.sh
@@ -43,6 +46,7 @@ docker compose up -d --no-build \
   mysql rabbitmq discovery-server \
   auth-service academic-service guidance-service \
   notification-service analytics-service import-service api-gateway
+fi
 
 docker compose images >> artifacts/deployment-trace.txt
 docker compose ps >> artifacts/deployment-trace.txt

@@ -1,3 +1,5 @@
+name: me
+
 x-java-resources: &java-resources
   limits:
     cpus: "1.0"

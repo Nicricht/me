@@ -1,8 +1,9 @@
 # syntax=docker/dockerfile:1
-ARG PACKAGE_STAGE=build-single
+ARG PACKAGE_STAGE=build-all
 FROM maven:3.9.9-eclipse-temurin-21 AS sources
 WORKDIR /workspace
 COPY pom.xml .
+COPY maven-settings.xml /root/.m2/settings.xml
 COPY discovery-server discovery-server
 COPY api-gateway api-gateway
 COPY auth-service auth-service
@@ -14,13 +15,13 @@ COPY import-service import-service
 
 FROM sources AS build-single
 ARG MODULE
-RUN --mount=type=cache,id=edubio360-maven-repository,target=/root/.m2/repository,sharing=locked \
-    mvn -B -ntp -U -pl "${MODULE}" -am clean package -DskipTests \
+RUN --mount=type=cache,id=me-maven-repository,target=/root/.m2/repository,sharing=locked \
+    mvn -B -ntp -pl "${MODULE}" -am clean package -DskipTests \
     -Daether.transport.http.retryHandler.count=6
 
 FROM sources AS build-all
-RUN --mount=type=cache,id=edubio360-maven-repository,target=/root/.m2/repository,sharing=locked \
-    mvn -B -ntp -U clean package -DskipTests \
+RUN --mount=type=cache,id=me-maven-repository,target=/root/.m2/repository,sharing=locked \
+    mvn -B -ntp clean package -DskipTests \
     -Daether.transport.http.retryHandler.count=6
 
 FROM scratch AS build-precompiled
