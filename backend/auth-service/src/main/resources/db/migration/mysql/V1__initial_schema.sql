@@ -1,0 +1,19 @@
+CREATE TABLE users (
+ id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ email VARCHAR(180) NOT NULL,
+ password_hash VARCHAR(120) NOT NULL,
+ active BIT NOT NULL,
+ run VARCHAR(20),
+ nombre VARCHAR(50),
+ apellidos VARCHAR(100),
+ region VARCHAR(100),
+ comuna VARCHAR(120),
+ direccion VARCHAR(300),
+ CONSTRAINT uk_users_email UNIQUE (email)
+) ENGINE=InnoDB;
+CREATE TABLE user_roles (
+ id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ role_name VARCHAR(30) NOT NULL,
+ user_id BIGINT NOT NULL,
+ CONSTRAINT fk_user_roles_user FOREIGN KEY (user_id) REFERENCES users(id)
+) ENGINE=InnoDB;

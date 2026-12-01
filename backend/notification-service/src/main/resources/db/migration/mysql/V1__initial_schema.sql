@@ -1,0 +1,17 @@
+CREATE TABLE notificaciones (
+ id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ tipo VARCHAR(60) NOT NULL,
+ destinatario VARCHAR(180) NOT NULL,
+ mensaje VARCHAR(1000) NOT NULL,
+ estado VARCHAR(30) NOT NULL,
+ created_at DATETIME(6) NOT NULL,
+ leida BOOLEAN NOT NULL DEFAULT FALSE
+) ENGINE=InnoDB;
+CREATE TABLE envios_notificacion (
+ id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ canal VARCHAR(40) NOT NULL,
+ estado VARCHAR(30) NOT NULL,
+ fecha DATETIME(6) NOT NULL,
+ notificacion_id BIGINT NOT NULL,
+ CONSTRAINT fk_envios_notificacion FOREIGN KEY (notificacion_id) REFERENCES notificaciones(id)
+) ENGINE=InnoDB;
