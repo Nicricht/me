@@ -24,4 +24,24 @@ check_history | tee artifacts/migrations-restart.txt
 after="$(sql "SELECT COUNT(*) FROM authdb.users WHERE email LIKE 'ep02-gateway-%@example.test'")"
 test "$before" = "$after"
 printf 'Usuarios persistidos después del reinicio: %s\n' "$after" | tee artifacts/persistence-restart.txt
-curl -fsS --connect-timeout 5 --max-time 30 http://localhost:8080/api/ofertas | jq -e 'type == "array" and length > 0' >/dev/null
+# Esperar la convergencia de Eureka y exigir tres respuestas consecutivas válidas.
+consecutive=0
+deadline=$((SECONDS + 120))
+while (( SECONDS < deadline )); do
+  status="$(curl -sS --connect-timeout 2 --max-time 5 -o artifacts/catalog-after-restart.json -w '%{http_code}' http://127.0.0.1:8080/api/ofertas)" || status=000
+  if [ "$status" = 200 ] && jq -e 'type == "array" and length > 0' artifacts/catalog-after-restart.json >/dev/null; then
+    consecutive=$((consecutive + 1))
+    if [ "$consecutive" -eq 3 ]; then
+      echo "[OK] Catálogo por Gateway operativo después del reinicio" | tee -a artifacts/persistence-restart.txt
+      break
+    fi
+  else
+    consecutive=0
+    echo "Esperando enrutamiento Gateway: HTTP $status"
+  fi
+  sleep 3
+done
+if [ "$consecutive" -ne 3 ]; then
+  docker compose logs --tail 100 api-gateway discovery-server academic-service >&2
+  exit 1
+fi
