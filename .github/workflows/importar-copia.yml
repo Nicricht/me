@@ -1,0 +1,48 @@
+name: Importar copia independiente
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/importar-copia.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: importar-copia-me
+  cancel-in-progress: false
+jobs:
+  copiar:
+    if: github.repository == 'Nicricht/me'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Copiar fuentes fijadas sin escritura en origen
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = Nicricht/me
+          test ! -e backend
+          test ! -e frontend
+          git config core.autocrlf false
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          copy_source() {
+            local name="$1" url="$2" sha="$3" expected_tree="$4"
+            git init -q "$tmp/$name"
+            git -C "$tmp/$name" fetch --depth=1 "$url" "$sha"
+            test "$(git -C "$tmp/$name" rev-parse FETCH_HEAD)" = "$sha"
+            test "$(git -C "$tmp/$name" rev-parse FETCH_HEAD^{tree})" = "$expected_tree"
+            mkdir "$name"
+            git -C "$tmp/$name" archive FETCH_HEAD | tar -xf - -C "$name"
+            git add -f -- "$name"
+            test "$(git write-tree --prefix="$name/")" = "$expected_tree"
+          }
+          copy_source backend https://github.com/Nicricht/edubio360-backend.git f735233beb82847a59e4418ad6329a654f574976 b35e455ecd75239be3e9236d8c2214aa009324bc
+          copy_source frontend https://github.com/Nicricht/edubio360-frontend.git 1cb471aaa416a3cf346a40c536506fdbf7dc605a 2cabbf5f085f4a83366371ce72ab09e375901b06
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Importar instantáneas íntegras de backend y frontend posteriores a la entrega"
+          test "$(git remote get-url origin)" = "https://github.com/Nicricht/me"
+          git push origin HEAD:refs/heads/main
