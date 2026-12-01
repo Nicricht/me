@@ -1,0 +1,236 @@
+name: EduBio360 DevSecOps (DOY0101 EP2)
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - ep3-devops-cloud
+      - "feature/**"
+      - "feat/**"
+  pull_request:
+    branches:
+      - main
+      - develop
+
+  workflow_dispatch:
+
+jobs:
+  scope:
+    name: Clasificar cambios
+    runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.scope.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Determinar alcance
+        id: scope
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: python3 scripts/ci-scope.py >> "$GITHUB_OUTPUT"
+  verify:
+    needs: scope
+    if: needs.scope.outputs.mode != 'docs'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Maven clean verify
+        run: mvn -B clean verify
+
+      - name: Diagnóstico JaCoCo
+        if: always()
+        run: python -B scripts/ep3/coverage-diagnostics.py
+
+      - name: Verify EP2 delivery configuration contracts
+        run: |
+          python -m pip install 'PyYAML==6.0.3'
+          python -B -m unittest discover -s tests/ci -v
+
+      - name: Validar Docker Compose
+        run: docker compose config --quiet
+
+      - name: Mostrar artefactos JAR
+        run: find . -path "*/target/*.jar" -type f -print
+
+      - name: Guardar reportes y JAR
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ep02-evidencias
+          if-no-files-found: warn
+          path: |
+            **/target/*.jar
+            **/target/site/jacoco/**
+            **/target/cucumber/**
+            **/target/surefire-reports/**
+
+      - name: Empaquetar JAR verificados del commit
+        run: bash scripts/ep3/verified-jars.sh prepare "$RUNNER_TEMP/verified-jars"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: devsecops-verified-jars
+          path: ${{ runner.temp }}/verified-jars/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 2
+
+  security:
+    name: Snyk dependencies and code
+    needs: verify
+    if: >-
+      github.actor != 'dependabot[bot]' &&
+      (github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check Snyk authentication
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          if [ -z "$SNYK_TOKEN" ]; then
+            echo "SNYK_TOKEN is missing: add it under Actions repository secrets." >&2
+            exit 1
+          fi
+
+      - name: Install Snyk CLI
+        id: install_snyk
+        run: npm install --global snyk
+
+      - name: Snyk Open Source - Maven reactor
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          mkdir -p artifacts
+          snyk test --maven-aggregate-project --severity-threshold=high \
+            --policy-path=.snyk \
+            --json-file-output=artifacts/snyk-dependencies.json
+
+      - name: Snyk Code - SAST
+        if: ${{ !cancelled() && steps.install_snyk.outcome == 'success' }}
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          snyk code test --severity-threshold=high \
+            --json-file-output=artifacts/snyk-code.json
+
+      - name: Save Snyk evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ep02-snyk-evidence
+          if-no-files-found: warn
+          path: artifacts/snyk-*.json
+
+  image-build:
+    name: Build non-root image tagged by commit
+    runs-on: ubuntu-latest
+    needs: [scope, verify, security]
+    if: needs.scope.outputs.mode == 'full' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    env:
+      IMAGE_TAG: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: devsecops-verified-jars
+          path: ${{ runner.temp }}/verified-jars
+      - name: Verificar integridad y commit de JAR
+        run: bash scripts/ep3/verified-jars.sh verify "$RUNNER_TEMP/verified-jars"
+      - name: Docker multi-stage build - auth-service
+        run: |
+          docker build --file Dockerfile.service --build-arg PACKAGE_STAGE=build-precompiled --build-arg MODULE=auth-service \
+            --build-arg HEALTH_PORT=8081 \
+            --tag "edubio360/auth-service:${IMAGE_TAG}" "$RUNNER_TEMP/verified-jars"
+          runtime_user="$(docker image inspect --format '{{.Config.User}}' "edubio360/auth-service:${IMAGE_TAG}")"
+          test -n "$runtime_user" && test "$runtime_user" != "root" && test "$runtime_user" != "0"
+          mkdir -p artifacts
+          printf 'commit=%s\nimage=%s\nuser=%s\n' \
+            "${GITHUB_SHA}" "edubio360/auth-service:${IMAGE_TAG}" "$runtime_user" \
+            > artifacts/image-build-trace.txt
+          docker image inspect --format 'size_bytes={{.Size}}' \
+            "edubio360/auth-service:${IMAGE_TAG}" >> artifacts/image-build-trace.txt
+
+      - name: Verify runtime JAXP lockdown
+        run: |
+          mkdir -p artifacts
+          docker run --rm --entrypoint java "edubio360/auth-service:${IMAGE_TAG}" \
+            -XshowSettings:properties -version > artifacts/jaxp-settings.txt 2>&1
+          for property_name in \
+            javax.xml.accessExternalDTD \
+            javax.xml.accessExternalSchema \
+            javax.xml.accessExternalStylesheet; do
+            if ! grep -Eq "^[[:space:]]*${property_name}[[:space:]]*=[[:space:]]*$" artifacts/jaxp-settings.txt; then
+              echo "JAXP property missing or not empty: ${property_name}" >&2
+              exit 1
+            fi
+          done
+          printf 'jaxp_external_xml=denied\n' >> artifacts/image-build-trace.txt
+
+      - name: Save build evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ep2-image-build-${{ github.sha }}
+          if-no-files-found: warn
+          path: |
+            artifacts/image-build-trace.txt
+            artifacts/jaxp-settings.txt
+
+  deploy-smoke:
+    name: Deploy and smoke test in simulated cloud runner
+    runs-on: ubuntu-latest
+    needs: [scope, verify, security, image-build]
+    if: needs.scope.outputs.mode == 'full' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    env:
+      IMAGE_TAG: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: devsecops-verified-jars
+          path: ${{ runner.temp }}/verified-jars
+      - name: Verificar integridad y commit de JAR
+        run: bash scripts/ep3/verified-jars.sh verify "$RUNNER_TEMP/verified-jars"
+      - name: Compose deploy, health verification and end-to-end smoke tests
+        env:
+          MYSQL_ROOT_PASSWORD: ci-nondefault-mysql-root-2026
+          PRECOMPILED_CONTEXT: ${{ runner.temp }}/verified-jars
+        run: bash scripts/smoke-mysql.sh
+
+      - name: Save simulated deployment logs and trace
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ep2-deploy-${{ github.sha }}
+          if-no-files-found: warn
+          path: artifacts/**
