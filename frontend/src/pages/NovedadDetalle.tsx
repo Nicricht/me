@@ -29,6 +29,7 @@ export function NovedadDetalle() {
         </div>
       </section>
       <article className="container page-container section-space article-content">
+        <img className="article-photo" src={`${import.meta.env.BASE_URL}img/novedades/${noticia.imagen}`} alt={noticia.titulo} />
         {noticia.parrafos.map((p) => (
           <p key={p}>{p}</p>
         ))}

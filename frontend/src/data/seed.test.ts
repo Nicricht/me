@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { novedades } from './novedades';
 import { seedOfertas, seedUsuarios } from './seed';
 
 describe('Migración de datos EP1', () => {
@@ -25,5 +28,22 @@ describe('Migración de datos EP1', () => {
       'Estudiante',
       'Orientador',
     ]);
+  });
+});
+
+
+describe('Fotografías locales', () => {
+  it('conserva los 21 archivos de ofertas y las fotografías de inicio y novedades', () => {
+    const paths = [
+      ...seedOfertas.map(oferta => oferta.imagen!.split('/img/')[1]),
+      'general/hero-home.jpg',
+      ...novedades.map(noticia => 'novedades/' + noticia.imagen),
+    ];
+    expect(new Set(paths).size).toBe(24);
+    for (const path of paths) {
+      const file = readFileSync(resolve(process.cwd(), 'public/img', path));
+      expect(file.length, path).toBeGreaterThan(1000);
+      expect(file.subarray(0, 2).toString('hex'), path).toBe('ffd8');
+    }
   });
 });

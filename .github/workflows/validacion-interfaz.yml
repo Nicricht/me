@@ -41,6 +41,17 @@ jobs:
           docker logs me-frontend-ci >&2
           docker inspect --format '{{json .State}}' me-frontend-ci >&2
           exit 1
+      - name: Verificar entrega HTTP de imágenes originales
+        run: |
+          count=0
+          while IFS= read -r -d '' file; do
+            path="${file#public/}"
+            curl -fsS --max-time 10 "http://127.0.0.1:8088/$path" -o "$RUNNER_TEMP/image-check.jpg"
+            cmp "$file" "$RUNNER_TEMP/image-check.jpg"
+            count=$((count + 1))
+          done < <(find public/img -type f -name '*.jpg' -print0)
+          test "$count" -eq 32
+          echo "32 imágenes JPEG originales servidas sin cambios"
       - name: Retirar contenedor de prueba
         if: always()
         run: docker rm -f me-frontend-ci || true

@@ -1,6 +1,7 @@
 export const novedades = [
   {
     id: 'como-comparar-carreras',
+    imagen: 'orientacion-vocacional.jpg',
     categoria: 'ORIENTACIÓN',
     fecha: 'Guía estudiantil',
     titulo: '5 aspectos que debes comparar antes de elegir una carrera',
@@ -15,6 +16,7 @@ export const novedades = [
   },
   {
     id: 'elegir-sede-bio-bio',
+    imagen: 'elegir-sede.jpg',
     categoria: 'VIDA UNIVERSITARIA',
     fecha: 'Consejos locales',
     titulo: 'Cómo elegir una sede de Educación Superior en el Biobío',

@@ -1,4 +1,4 @@
-import { ArrowUpRight, BookOpen } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { novedades } from '../data/novedades';
 
@@ -28,8 +28,8 @@ export function Novedades() {
         <div className="news-grid">
           {novedades.map((noticia, i) => (
             <article className="news-card" key={noticia.id}>
-              <div className={`news-visual news-visual-${i + 1}`}>
-                <BookOpen size={64} strokeWidth={1.1} />
+              <div className={`news-visual news-visual-${i + 1} news-visual-photo`}>
+                <img className="news-photo" src={`${import.meta.env.BASE_URL}img/novedades/${noticia.imagen}`} alt={noticia.titulo} loading="lazy" />
                 <span>EDUBÍO 360 · {String(i + 1).padStart(2, '0')}</span>
               </div>
               <div className="news-body">

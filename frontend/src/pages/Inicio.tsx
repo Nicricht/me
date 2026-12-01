@@ -1,7 +1,6 @@
 import {
   ArrowRight,
   ArrowUpRight,
-  BookOpen,
   Compass,
   GitCompareArrows,
   MapPin,
@@ -70,7 +69,7 @@ export function Inicio() {
             <div className="hero-art-orbit orbit-outer" />
             <div className="hero-art-orbit orbit-inner" />
             <div className="hero-visual-core">
-              <BookOpen size={104} strokeWidth={1.1} />
+              <img className="hero-photo" src={`${import.meta.env.BASE_URL}img/general/hero-home.jpg`} alt="" />
             </div>
             <div className="hero-floating-label label-top">
               <Sparkles size={16} /> DESCUBRE
