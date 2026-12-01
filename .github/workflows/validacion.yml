@@ -1,0 +1,73 @@
+name: Validación de persistencia y aplicación
+on:
+  push:
+    branches: [main]
+    paths: ['backend/**', 'frontend/**', '.github/workflows/validacion.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: me-validation
+  cancel-in-progress: true
+jobs:
+  backend:
+    if: github.repository == 'Nicricht/me'
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      IMAGE_TAG: ${{ github.sha }}
+      MYSQL_ROOT_PASSWORD: ci-me-mysql-only
+      ME_VERIFY_MIGRATIONS: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: backend/**/pom.xml
+      - name: Compilar y ejecutar pruebas
+        run: mvn -B -ntp clean verify
+      - name: Preparar artefactos verificados
+        run: |
+          bash scripts/ep3/verified-jars.sh prepare "$RUNNER_TEMP/verified-jars"
+          echo "PRECOMPILED_CONTEXT=$RUNNER_TEMP/verified-jars" >> "$GITHUB_ENV"
+      - name: Verificar MySQL, APIs, migraciones y reinicio
+        run: bash scripts/smoke-mysql.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-validation
+          path: |
+            backend/artifacts/**
+            backend/**/target/surefire-reports/**
+            backend/**/target/site/jacoco/**
+  frontend:
+    if: github.repository == 'Nicricht/me'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run test:coverage
+      - run: npm run build
+      - run: docker build -t me-frontend:ci .
+      - run: |
+          docker run -d --name me-frontend-ci -p 127.0.0.1:8088:80 me-frontend:ci
+          curl --retry 10 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:8088/healthz
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frontend-validation
+          path: frontend/coverage/

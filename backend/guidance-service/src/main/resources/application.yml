@@ -2,6 +2,8 @@ server:
   port: 8083
 
 spring:
+  flyway:
+    enabled: false
   application:
     name: guidance-service
   profiles:

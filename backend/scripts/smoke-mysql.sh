@@ -252,4 +252,7 @@ assert_status 200 "http://localhost:8080/api/ofertas"
 assert_status 200 "http://localhost:8080/api/sedes"
 assert_status 401 "http://localhost:8080/api/usuarios"
 FLOW_COMPOSE=true bash scripts/ep3/flow.sh | tee artifacts/compose-fullstack-flow.txt
+if [ "${ME_VERIFY_MIGRATIONS:-false}" = true ]; then
+  bash scripts/verify-persistence.sh
+fi
 echo "[SUCCESS] Smoke MySQL + Postman histórico + Gateway EP3 + tres roles completado."

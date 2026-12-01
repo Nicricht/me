@@ -2,6 +2,8 @@ server:
   port: 8085
 
 spring:
+  flyway:
+    enabled: false
   application:
     name: analytics-service
   profiles:
