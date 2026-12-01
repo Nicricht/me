@@ -38,6 +38,8 @@ describe('Comparador', () => {
     );
     await user.click(screen.getByRole('button', { name: /seleccionar prueba/i }));
     expect(screen.getByText('Ingeniería en Informática')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Ingeniería en Informática · IP DUOC UC' }))
+      .toHaveAttribute('src', expect.stringContaining('oferta-01-informatica-duoc.jpg'));
     await user.click(screen.getByRole('button', { name: /quitar ingeniería en informática/i }));
     expect(screen.getByText(/aún no has agregado carreras/i)).toBeInTheDocument();
   });

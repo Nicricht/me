@@ -50,7 +50,7 @@ export function Comparador() {
           <div className="compare-grid">
             {selected.map((oferta) => (
               <article className="compare-card" key={oferta.id}>
-                <AreaMark area={oferta.area} />
+                {oferta.imagen ? <img className="oferta-imagen compare-imagen" src={oferta.imagen} alt={`${oferta.carrera} · ${oferta.institucion}`} /> : <AreaMark area={oferta.area} />}
                 <div className="compare-card-body">
                   <span className="pill-soft">{oferta.area}</span>
                   <h2>{oferta.carrera}</h2>

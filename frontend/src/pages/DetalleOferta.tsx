@@ -42,7 +42,7 @@ export function DetalleOferta() {
       </Link>
       <div className="detail-grid">
         <div>
-          <AreaMark area={oferta.area} large />
+          {oferta.imagen ? <img className="oferta-imagen detail-imagen" src={oferta.imagen} alt={`${oferta.carrera} · ${oferta.institucion}`} /> : <AreaMark area={oferta.area} large />}
         </div>
         <div className="detail-content">
           <span className="pill-soft">{oferta.area}</span>

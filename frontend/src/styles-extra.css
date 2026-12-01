@@ -741,3 +741,17 @@
   border: 1px solid #dfe2e4;
   border-radius: 16px;
 }
+
+.compare-card .compare-imagen {
+  height: 170px;
+  min-height: 170px;
+}
+.detail-grid .detail-imagen {
+  height: 470px;
+  border-radius: 22px;
+}
+@media (max-width: 767px) {
+  .detail-grid .detail-imagen {
+    height: 310px;
+  }
+}
