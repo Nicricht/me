@@ -18,7 +18,7 @@ check_history | tee artifacts/migrations-initial.txt
 before="$(sql "SELECT COUNT(*) FROM authdb.users WHERE email LIKE 'ep02-gateway-%@example.test'")"
 test "$before" -ge 1
 docker compose --profile scale stop analytics-replica
-docker compose restart auth-service academic-service guidance-service notification-service analytics-service import-service
+docker compose up -d --no-build --force-recreate --wait --wait-timeout 360 auth-service academic-service guidance-service notification-service analytics-service import-service
 docker compose up -d --no-build --wait --wait-timeout 360
 check_history | tee artifacts/migrations-restart.txt
 after="$(sql "SELECT COUNT(*) FROM authdb.users WHERE email LIKE 'ep02-gateway-%@example.test'")"

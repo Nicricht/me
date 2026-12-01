@@ -98,6 +98,9 @@ services:
         MODULE: auth-service
         HEALTH_PORT: 8081
     environment:
+      EUREKA_INSTANCE_HOSTNAME: auth-service
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "false"
+      EUREKA_INSTANCE_INSTANCE_ID: auth-service:8081
       SPRING_PROFILES_ACTIVE: mysql
       DB_HOST: mysql
       DB_PORT: 3306
@@ -132,6 +135,9 @@ services:
         MODULE: academic-service
         HEALTH_PORT: 8082
     environment:
+      EUREKA_INSTANCE_HOSTNAME: academic-service
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "false"
+      EUREKA_INSTANCE_INSTANCE_ID: academic-service:8082
       SPRING_PROFILES_ACTIVE: mysql
       DB_HOST: mysql
       DB_PORT: 3306
@@ -165,6 +171,9 @@ services:
         MODULE: guidance-service
         HEALTH_PORT: 8083
     environment:
+      EUREKA_INSTANCE_HOSTNAME: guidance-service
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "false"
+      EUREKA_INSTANCE_INSTANCE_ID: guidance-service:8083
       SPRING_PROFILES_ACTIVE: mysql
       DB_HOST: mysql
       DB_PORT: 3306
@@ -205,6 +214,9 @@ services:
         MODULE: notification-service
         HEALTH_PORT: 8084
     environment:
+      EUREKA_INSTANCE_HOSTNAME: notification-service
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "false"
+      EUREKA_INSTANCE_INSTANCE_ID: notification-service:8084
       SPRING_PROFILES_ACTIVE: mysql
       DB_HOST: mysql
       DB_PORT: 3306
@@ -243,6 +255,9 @@ services:
         MODULE: analytics-service
         HEALTH_PORT: 8085
     environment: &analytics-environment
+      EUREKA_INSTANCE_HOSTNAME: analytics-service
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "false"
+      EUREKA_INSTANCE_INSTANCE_ID: analytics-service:8085
       SPRING_PROFILES_ACTIVE: mysql
       DB_HOST: mysql
       DB_PORT: 3306
@@ -276,7 +291,10 @@ services:
       args:
         MODULE: analytics-service
         HEALTH_PORT: 8085
-    environment: *analytics-environment
+    environment:
+      <<: *analytics-environment
+      EUREKA_INSTANCE_HOSTNAME: analytics-replica
+      EUREKA_INSTANCE_INSTANCE_ID: analytics-replica:8085
     depends_on:
       mysql:
         condition: service_healthy
@@ -301,6 +319,9 @@ services:
         MODULE: import-service
         HEALTH_PORT: 8086
     environment:
+      EUREKA_INSTANCE_HOSTNAME: import-service
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "false"
+      EUREKA_INSTANCE_INSTANCE_ID: import-service:8086
       SPRING_PROFILES_ACTIVE: mysql
       DB_HOST: mysql
       DB_PORT: 3306
