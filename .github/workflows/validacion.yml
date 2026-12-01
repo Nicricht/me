@@ -1,13 +1,13 @@
-name: Validación de persistencia y aplicación
+name: Validación de persistencia
 on:
   push:
     branches: [main]
-    paths: ['backend/**', 'frontend/**', '.github/workflows/validacion.yml']
+    paths: ['backend/**']
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: me-validation
+  group: me-backend-validation
   cancel-in-progress: true
 jobs:
   backend:
@@ -45,29 +45,3 @@ jobs:
             backend/artifacts/**
             backend/**/target/surefire-reports/**
             backend/**/target/site/jacoco/**
-  frontend:
-    if: github.repository == 'Nicricht/me'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    defaults:
-      run:
-        working-directory: frontend
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - run: npm ci
-      - run: npm run test:coverage
-      - run: npm run build
-      - run: docker build -t me-frontend:ci .
-      - run: |
-          docker run -d --name me-frontend-ci -p 127.0.0.1:8088:80 me-frontend:ci
-          curl --retry 10 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:8088/healthz
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: frontend-validation
-          path: frontend/coverage/
