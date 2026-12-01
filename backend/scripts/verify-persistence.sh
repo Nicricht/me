@@ -45,3 +45,10 @@ if [ "$consecutive" -ne 3 ]; then
   docker compose logs --tail 100 api-gateway discovery-server academic-service >&2
   exit 1
 fi
+
+# Todas las rutas deben volver a funcionar, no solo el catálogo.
+for service in auth academic guidance notification analytics import; do
+  curl -fsS --connect-timeout 5 --max-time 20 "http://127.0.0.1:8080/openapi/$service" |
+    jq -e '.openapi and (.paths | type == "object" and length > 0)' >/dev/null
+  printf '[OK] Gateway -> %s después de recrear contenedores\n' "$service"
+done
