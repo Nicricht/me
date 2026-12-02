@@ -13,7 +13,7 @@ cd backend
 docker compose up -d --build
 ```
 
-En otra terminal, desde frontend: `npm ci` y `npm run dev`. Abrir http://localhost:5173. Compose asigna automáticamente el nombre `me`. El Dockerfile utiliza el mirror público de Google para Maven Central, conserva una caché de dependencias y comparte una compilación Maven entre los servicios; la primera construcción todavía requiere conexión a los repositorios de imágenes y paquetes. En Windows con PowerShell que impide ejecutar npm.ps1, usar `npm.cmd` con los mismos argumentos. Se requiere Docker Desktop iniciado y Node.js 22. No instalar MySQL ni Maven manualmente. La API está en el puerto 8080. No usar `down -v` para detener un entorno con datos que se desea conservar.
+Compose inicia tambien React en http://localhost:8088 y crea las tres cuentas ficticias de la seccion Duoc. Compose asigna automáticamente el nombre `me`. El Dockerfile utiliza el mirror público de Google para Maven Central, conserva una caché de dependencias y comparte una compilación Maven entre los servicios; la primera construcción todavía requiere conexión a los repositorios de imágenes y paquetes. En Windows con PowerShell que impide ejecutar npm.ps1, usar `npm.cmd` con los mismos argumentos. Se requiere Docker Desktop iniciado; Node, Java y MySQL se ejecutan en contenedores. No instalar MySQL ni Maven manualmente. La API está en el puerto 8080. No usar `down -v` para detener un entorno con datos que se desea conservar.
 
 ## Persistencia
 
@@ -25,7 +25,7 @@ La validación automatizada del repositorio me prueba Maven, Docker Compose, CRU
 
 ## Demostración Fullstack en Duoc (solo entorno privado)
 
-En Windows, abre Docker Desktop (motor Linux) y ejecuta `INICIAR_DUOC.bat` desde la raíz del clon de **Nicricht/me**. El script pide una clave de demostración de 12 a 72 caracteres ASCII sin espacios, inicia los diez servicios backend y el contenedor frontend, espera healthchecks, verifica los tres logins reales y los seis contratos Swagger y abre ambas páginas. No requiere instalar Node, Java, Maven ni MySQL en Windows. La primera construcción requiere Internet y espacio de disco; conviene probarla antes de la evaluación. Para Linux/Codespaces, desde la raíz: `bash backend/iniciar-duoc.sh` (requiere curl y jq).
+En Windows, abre Docker Desktop (motor Linux) y ejecuta `INICIAR_DUOC.bat` desde la raíz del clon de **Nicricht/me**. El script usa la clave de demostración predeterminada (sin pedir datos), inicia los diez servicios backend y el contenedor frontend, espera healthchecks, verifica los tres logins reales y los seis contratos Swagger y abre ambas páginas. No requiere instalar Node, Java, Maven ni MySQL en Windows. La primera construcción requiere Internet y espacio de disco; conviene probarla antes de la evaluación. Para Linux/Codespaces, desde la raíz: `bash backend/iniciar-duoc.sh` (requiere curl y jq).
 
 | Rol | Cuenta local |
 | --- | --- |
@@ -33,11 +33,11 @@ En Windows, abre Docker Desktop (motor Linux) y ejecuta `INICIAR_DUOC.bat` desde
 | Estudiante | estudiante@duoc.cl |
 | Orientador | orientador@duoc.cl |
 
-Usa la clave que elegiste al iniciar. No se guarda en Git ni se imprime. Las cuentas se crean mediante UserService con hash de contraseña; no se sobrescriben cuentas ya existentes. Al volver a iniciar usa la misma clave. Si alguna cuenta existía previamente con otra clave o rol, el script informa del fallo de verificación, sin modificar esa cuenta. La inicialización es opcional: no se activa con Compose normal, ni en H2 ni en AWS. No exponer los puertos a una red pública; en Codespaces mantenerlos privados. No usar credenciales personales.
+**Contraseña común de demostración: `DuocDemo2026!`.** Se trata de una clave pública ficticia, solo para esta copia aislada. Con `docker compose up -d --build` se crean automáticamente las tres cuentas, mediante UserService con hash de contraseña; no se sobrescriben cuentas ya existentes. Si una cuenta existía con otra clave o rol, el script informa del fallo de verificación, sin modificarla. Se puede personalizar la clave mediante EDUBIO_DEMO_PASSWORD o desactivar la creación con EDUBIO_DEMO_ENABLED=false. No se activa fuera del perfil mysql ni fuera de la configuración local. No exponer los puertos a una red pública; en Codespaces mantenerlos privados. No usar credenciales personales.
 
 - React: http://localhost:8088
 - Swagger: http://localhost:8080/swagger-ui/index.html
 - Health: http://localhost:8080/actuator/health
-- Detener: desde backend, `docker compose stop` (conserva datos). Para volver a iniciar ejecutar el script con la misma clave.
+- Detener: desde backend, `docker compose stop` (conserva datos). Para volver a iniciar ejecutar el script o docker compose up -d.
 
-En Swagger elegir Auth Service, ejecutar POST /api/auth/login y copiar el JWT sin el prefijo Bearer. Elegir Academic Service y Authorize. Usar un registro temporal para POST (201), GET (200), PUT (200), DELETE (204), GET del mismo ID (404). Sin JWT se espera 401; con rol STUDENT en operaciones administrativas, 403. No mostrar el token completo en capturas. En el navegador comprobar inicio de sesión, recarga, panel por rol y acceso denegado. Los healthchecks no sustituyen estas pruebas de integración.
+Descargar el ZIP de esta rama, extraerlo y abrir INICIAR_DUOC.bat también funciona, sin necesidad de Git instalado. En Swagger elegir Auth Service, ejecutar POST /api/auth/login y copiar el JWT sin el prefijo Bearer. Elegir Academic Service y Authorize. Usar un registro temporal para POST (201), GET (200), PUT (200), DELETE (204), GET del mismo ID (404). Sin JWT se espera 401; con rol STUDENT en operaciones administrativas, 403. No mostrar el token completo en capturas. En el navegador comprobar inicio de sesión, recarga, panel por rol y acceso denegado. Los healthchecks no sustituyen estas pruebas de integración.
