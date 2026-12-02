@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
-: "${EDUBIO_DEMO_PASSWORD:?Define la clave local usada en iniciar-duoc.sh}"
+EDUBIO_DEMO_PASSWORD="${EDUBIO_DEMO_PASSWORD:-DuocDemo2026!}"
 base=http://127.0.0.1:8080
 login() {
   jq -nc --arg e "$1" --arg p "$EDUBIO_DEMO_PASSWORD" '{email:$e,password:$p}' |
