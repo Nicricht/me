@@ -1,0 +1,40 @@
+name: Validacion Duoc me
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  demo:
+    if: github.repository == 'Nicricht/me'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Pruebas de autenticacion
+        run: mvn -B -ntp -f backend/pom.xml -pl auth-service -am test
+      - name: Arranque privado y pruebas reales
+        shell: bash
+        run: |
+          export EDUBIO_DEMO_PASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$EDUBIO_DEMO_PASSWORD"
+          bash backend/iniciar-duoc.sh
+          bash backend/verificar-duoc.sh
+          # Restart without deleting any data, then prove accounts and API still work.
+          cd backend
+          docker compose -f docker-compose.yml -f compose.duoc.yml restart auth-service
+          docker compose -f docker-compose.yml -f compose.duoc.yml up -d --wait --wait-timeout 480
+          cd ..
+          bash backend/verificar-duoc.sh
+      - name: Estado de servicios
+        if: always()
+        run: docker compose -f backend/docker-compose.yml ps -a
+      - name: Detener entorno del runner
+        if: always()
+        run: docker compose -f backend/docker-compose.yml down --remove-orphans
