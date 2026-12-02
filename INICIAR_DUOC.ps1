@@ -6,10 +6,9 @@ if (-not (Test-Path "backend/docker-compose.yml") -or -not (Test-Path "backend/c
 docker info --format '{{.ServerVersion}}'
 if ($LASTEXITCODE -ne 0) { throw "Inicia Docker Desktop con el motor Linux." }
 
-$secret = Read-Host "Clave local de demostracion (12-72 caracteres ASCII sin espacios)" -AsSecureString
-$ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secret)
+$previousDemoPassword = $env:EDUBIO_DEMO_PASSWORD
 try {
-    $env:EDUBIO_DEMO_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr)
+    if ([string]::IsNullOrEmpty($env:EDUBIO_DEMO_PASSWORD)) { $env:EDUBIO_DEMO_PASSWORD = 'DuocDemo2026!' }
     if ($env:EDUBIO_DEMO_PASSWORD -cnotmatch '^[!-~]{12,72}$') { throw "Clave invalida." }
     Set-Location (Join-Path $root "backend")
     docker compose -f docker-compose.yml -f compose.duoc.yml up -d --build --wait --wait-timeout 480
@@ -39,7 +38,7 @@ try {
     Start-Process "http://localhost:8088"
     Start-Process "http://localhost:8080/swagger-ui/index.html"
 } finally {
-    Remove-Item Env:EDUBIO_DEMO_PASSWORD -ErrorAction SilentlyContinue
-    [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr)
+    if ($null -eq $previousDemoPassword) { Remove-Item Env:EDUBIO_DEMO_PASSWORD -ErrorAction SilentlyContinue }
+    else { $env:EDUBIO_DEMO_PASSWORD = $previousDemoPassword }
     Set-Location $root
 }
