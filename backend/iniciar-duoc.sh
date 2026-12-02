@@ -2,10 +2,12 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 # Only for a private, isolated local demonstration of this repository.
-test "$(git remote get-url origin)" = "https://github.com/Nicricht/me.git" || {
+case "$(git remote get-url origin)" in
+  https://github.com/Nicricht/me.git|https://github.com/Nicricht/me|git@github.com:Nicricht/me.git) ;;
+  *)
   echo "Comprueba que este clon pertenece a Nicricht/me antes de iniciar." >&2
-  exit 1
-}
+  exit 1;;
+esac
 if [[ -z "${EDUBIO_DEMO_PASSWORD:-}" ]]; then
   read -rsp "Clave local de demostracion (12-72 caracteres ASCII sin espacios): " EDUBIO_DEMO_PASSWORD
   echo
@@ -38,7 +40,8 @@ for service in auth academic guidance notification analytics import; do
     jq -e '.servers[0].url == "/" and .components.securitySchemes.bearerAuth.scheme == "bearer"' >/dev/null
 done
 curl -fsS --max-time 20 http://127.0.0.1:8088/api/ofertas | jq -e 'type == "array" and length > 0' >/dev/null
-echo "[OK] React, Gateway, catalogo y seis contratos Swagger"
+curl -fsS --max-time 20 http://127.0.0.1:8088/ >/dev/null
+echo "[OK] Frontend HTTP, proxy, catalogo y seis contratos Swagger"
 if [[ -n "${CODESPACE_NAME:-}" && -n "${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-}" ]]; then
   echo "Frontend: https://${CODESPACE_NAME}-8088.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}"
   echo "Swagger: https://${CODESPACE_NAME}-8080.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}/swagger-ui/index.html"
