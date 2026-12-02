@@ -2,16 +2,11 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 # Only for a private, isolated local demonstration of this repository.
-case "$(git remote get-url origin)" in
-  https://github.com/Nicricht/me.git|https://github.com/Nicricht/me|git@github.com:Nicricht/me.git) ;;
-  *)
-  echo "Comprueba que este clon pertenece a Nicricht/me antes de iniciar." >&2
-  exit 1;;
-esac
-if [[ -z "${EDUBIO_DEMO_PASSWORD:-}" ]]; then
-  read -rsp "Clave local de demostracion (12-72 caracteres ASCII sin espacios): " EDUBIO_DEMO_PASSWORD
-  echo
+# Acepta tambien el ZIP descargado de GitHub, sin metadatos .git.
+if [[ ! -f docker-compose.yml || ! -f compose.duoc.yml || ! -f ../frontend/Dockerfile ]]; then
+  echo "No se encuentra la configuracion de me." >&2; exit 1
 fi
+EDUBIO_DEMO_PASSWORD="${EDUBIO_DEMO_PASSWORD:-DuocDemo2026!}"
 export EDUBIO_DEMO_PASSWORD
 trap 'unset EDUBIO_DEMO_PASSWORD' EXIT
 [[ "$EDUBIO_DEMO_PASSWORD" =~ ^[[:graph:]]{12,72}$ ]] || { echo "Clave invalida"; exit 1; }
