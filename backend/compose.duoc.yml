@@ -1,23 +1,7 @@
-# Opt-in local demo only. Never use in production or on a public network.
+# Compatibilidad con los scripts de demostracion existentes.
+# Los usuarios y frontend ya forman parte de docker-compose.yml.
 services:
   auth-service:
     environment:
-      EDUBIO_DEMO_ENABLED: "true"
-      EDUBIO_DEMO_PASSWORD: ${EDUBIO_DEMO_PASSWORD:?Define EDUBIO_DEMO_PASSWORD con la clave local de demostracion}
-  frontend:
-    image: edubio360/frontend:me-local
-    build:
-      context: ../frontend
-      args:
-        VITE_REAL_API: "true"
-    ports:
-      - "127.0.0.1:8088:80"
-    depends_on:
-      api-gateway:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
-      interval: 10s
-      timeout: 5s
-      retries: 12
-    restart: unless-stopped
+      EDUBIO_DEMO_ENABLED: ${EDUBIO_DEMO_ENABLED:-true}
+      EDUBIO_DEMO_PASSWORD: ${EDUBIO_DEMO_PASSWORD:-DuocDemo2026!}
