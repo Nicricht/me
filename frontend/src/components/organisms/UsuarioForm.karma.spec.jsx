@@ -50,7 +50,7 @@ describe("UsuarioForm: propiedades, estado y eventos", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /crear cuenta/i }));
 
-    expect(await screen.findByRole("alert")).not.toBeNull();
+    expect(screen.getAllByRole("alert").length).toBeGreaterThan(0);
     expect(onSave).not.toHaveBeenCalled();
   });
 
