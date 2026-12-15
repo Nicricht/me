@@ -9,7 +9,8 @@
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest",
     "test:run": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "test:jasmine": "karma start karma.conf.cjs --single-run"
   },
   "dependencies": {
     "bootstrap": "^5.3.8",
@@ -32,6 +33,12 @@
     "prettier": "^3.6.2",
     "typescript": "^5.9.2",
     "vite": "^7.1.0",
-    "vitest": "5.1.1"
+    "vitest": "5.1.1",
+    "esbuild": "0.24.2",
+    "jasmine-core": "5.1.2",
+    "karma": "6.4.4",
+    "karma-chrome-launcher": "3.2.0",
+    "karma-esbuild": "2.3.0",
+    "karma-jasmine": "5.1.0"
   }
 }

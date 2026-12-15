@@ -158,7 +158,42 @@ export function Inicio() {
         </div>
       </section>
 
-      <section className="home-cta-section">
+      <section className="home-video-section" aria-labelledby="home-video-title">
+      <div className="container page-container home-video-layout">
+        <div className="home-video-copy">
+          <span className="eyebrow">ORIENTACIÓN VOCACIONAL</span>
+          <h2 id="home-video-title">Conoce tus intereses antes de elegir.</h2>
+          <p>
+            Elegir una carrera también implica reconocer tus intereses y motivaciones.
+            Este recurso audiovisual externo complementa la exploración y comparación
+            de alternativas académicas que ofrece EduBío 360.
+          </p>
+          <a
+            className="home-video-link"
+            href="https://www.youtube.com/watch?v=yj3D850cfFw"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Ver el video en YouTube
+          </a>
+          <small className="home-video-source">
+            Recurso externo: canal Orientación Es Vocación. El contenido no pertenece a EduBío 360.
+          </small>
+        </div>
+        <div className="home-video-frame">
+          <iframe
+            title="Ejercicio de orientación vocacional: identifica tus intereses"
+            src="https://www.youtube-nocookie.com/embed/yj3D850cfFw"
+            loading="lazy"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+          />
+        </div>
+      </div>
+    </section>
+
+    <section className="home-cta-section">
         <div className="container page-container">
           <div className="home-cta-content">
             <div className="eyebrow">EL SIGUIENTE PASO ES TUYO</div>
