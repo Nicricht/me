@@ -4,15 +4,17 @@ module.exports = function (config) {
     frameworks: ["jasmine"],
     files: [
       {
-        pattern: "src/**/*.karma.jsx",
+        pattern: "src/**/*.karma.js",
         watched: false,
       },
     ],
     preprocessors: {
-      "src/**/*.karma.jsx": ["esbuild"],
+      "src/**/*.karma.js": ["esbuild"],
     },
     esbuild: {
       target: "es2022",
+      bundle: true,
+      format: "iife",
       jsx: "automatic",
       sourcemap: "inline",
       define: {
