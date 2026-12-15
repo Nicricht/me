@@ -1,10 +1,12 @@
 name: Validacion Duoc me
 on:
+  push:
+    branches: [eft-dsy1104-final]
+    paths: ['frontend/**', 'backend/**', 'docs/entrega-eft/**', '.github/workflows/me-duoc.yml']
   pull_request:
     branches: [main]
-  workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   demo:
     if: github.repository == 'Nicricht/me'
@@ -38,3 +40,77 @@ jobs:
       - name: Detener entorno del runner
         if: always()
         run: docker compose -f backend/docker-compose.yml down --remove-orphans
+
+  frontend:
+    if: github.repository == 'Nicricht/me'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Sincronizar lockfile de Jasmine y Karma
+        run: npm install --package-lock-only --ignore-scripts
+      - name: Instalar dependencias bloqueadas
+        run: npm ci
+      - name: Ejecutar Vitest y cobertura
+        run: npm run test:coverage
+      - name: Instalar Chrome Headless
+        uses: browser-actions/setup-chrome@v2
+        id: chrome
+        with:
+          install-dependencies: true
+      - name: Ejecutar Jasmine con Karma
+        run: npm run test:jasmine
+        env:
+          CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
+      - name: Compilar frontend
+        run: npm run build
+      - name: Construir imagen Docker frontend
+        run: docker build -t edubio360-frontend-eft .
+      - name: Publicar reporte de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura-frontend-eft
+          path: frontend/coverage/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Guardar lockfile actualizado en la rama de trabajo
+        if: success() && github.event_name == 'push'
+        working-directory: .
+        run: |
+          if git diff --quiet -- frontend/package-lock.json; then
+            echo "Lockfile sincronizado"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add frontend/package-lock.json
+          git commit -m "chore(frontend): lock Jasmine and Karma dependencies"
+          git push origin "HEAD:${{ github.ref_name }}"
+
+  package:
+    if: github.repository == 'Nicricht/me'
+    needs: [demo, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+      - name: Empaquetar los nueve entregables documentales y los dos proyectos
+        run: |
+          mkdir -p entrega-eft
+          zip -qr entrega-eft/edubio360-frontend-eft.zip frontend -x 'frontend/node_modules/*' 'frontend/dist/*' 'frontend/coverage/*' 'frontend/coverage-karma/*' 'frontend/.env' 'frontend/.env.local'
+          zip -qr entrega-eft/edubio360-backend-eft.zip backend -x 'backend/**/target/*' 'backend/.env' 'backend/.git/*' 'backend/**/logs/*' 'backend/**/artifacts/*'
+          zip -qr entrega-eft/documentacion-eft.zip docs/entrega-eft
+      - uses: actions/upload-artifact@v4
+        with:
+          name: entregables-eft-dsy1104
+          path: entrega-eft/*.zip
+          if-no-files-found: error
+          retention-days: 30
