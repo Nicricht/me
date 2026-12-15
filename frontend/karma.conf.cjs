@@ -4,12 +4,12 @@ module.exports = function (config) {
     frameworks: ["jasmine"],
     files: [
       {
-        pattern: "src/**/*.karma.spec.jsx",
+        pattern: "src/**/*.karma.jsx",
         watched: false,
       },
     ],
     preprocessors: {
-      "src/**/*.karma.spec.jsx": ["esbuild"],
+      "src/**/*.karma.jsx": ["esbuild"],
     },
     esbuild: {
       target: "es2022",

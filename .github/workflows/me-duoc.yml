@@ -9,6 +9,7 @@ permissions:
   contents: write
 jobs:
   demo:
+    needs: frontend
     if: github.repository == 'Nicricht/me'
     runs-on: ubuntu-latest
     timeout-minutes: 35
